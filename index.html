@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Video Link — strip tracking junk from video URLs</title>
+<meta name="description" content="Free open-source tool that removes tracking parameters (utm_, si, igsh, fbclid) from YouTube, TikTok, Instagram and Facebook video links. Userscript, bookmarklet, and live demo.">
+<link rel="canonical" href="https://asad537.github.io/clean-video-link/">
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#9da7b3;--acc:#3b82f6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+  h1{font-size:2rem;margin:0 0 8px}
+  .sub{color:var(--mut);margin:0 0 32px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:22px 0}
+  label{display:block;font-weight:600;margin-bottom:8px}
+  input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0d1117;color:var(--fg);font-size:15px}
+  button{margin-top:14px;padding:11px 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+  button:hover{filter:brightness(1.08)}
+  .out{margin-top:16px;padding:12px 14px;border-radius:10px;background:#0d1117;border:1px dashed var(--line);word-break:break-all;color:#7ee787;min-height:22px}
+  a{color:#58a6ff}
+  code{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
+  footer{color:var(--mut);font-size:14px;margin-top:40px;border-top:1px solid var(--line);padding-top:20px}
+  ul{padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Clean Video Link</h1>
+  <p class="sub">Paste any video URL — it strips the tracking junk and gives you a clean, shareable public link. Runs entirely in your browser; nothing is sent anywhere.</p>
+
+  <div class="card">
+    <label for="u">Video URL</label>
+    <input id="u" type="text" placeholder="https://youtu.be/dQw4w9WgXcQ?si=abc123&utm_source=share" autocomplete="off">
+    <button id="go">Clean &amp; copy</button>
+    <div class="out" id="out">Your clean link appears here.</div>
+  </div>
+
+  <h2>Get it as a tool</h2>
+  <ul>
+    <li><a href="clean-video-link.user.js">Userscript</a> (Tampermonkey / Violentmonkey) — adds a "Copy clean video link" menu command on every supported site.</li>
+    <li><a href="bookmarklet.md">Bookmarklet</a> — one click, no extension.</li>
+    <li><a href="https://github.com/asad537/clean-video-link">Source on GitHub</a> — ~90 lines of vanilla JS, MIT licensed.</li>
+  </ul>
+
+  <h2>Why clean links?</h2>
+  <p>Parameters like <code>si</code>, <code>utm_source</code>, <code>igsh</code> and
+  <code>fbclid</code> only track the click — they don't change the video. Removing them gives you the short canonical link that pastes reliably anywhere, including web-based downloaders like
+  <a href="https://save-froms.net" rel="noopener">Save-Froms</a> when you want to save a <em>public</em> clip as MP4 or MP3.</p>
+
+  <footer>
+    Related: <a href="https://save-froms.net">Save-Froms</a> ·
+    <a href="https://save-froms.net/blog/video-downloader-no-chrome-extension-needed-guide">Download without a Chrome extension</a> ·
+    <a href="https://save-froms.net/blog/is-it-legal-to-download-online-videos-uk-guide">Is downloading videos legal?</a><br>
+    MIT licensed · built by <a href="https://github.com/asad537">asad537</a>
+  </footer>
+</div>
+
+<script>
+  var TRACKING=['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_name','si','feature','pp','igsh','igshid','fbclid','mibextid','gclid','dclid','msclkid','twclid','rdt','share_app_id','share_link_id','share_item_id','tt_from','_r','_t','_d','ref','ref_src','ref_url','source'];
+  function clean(raw){
+    var u; try{u=new URL(raw);}catch(e){return null;}
+    TRACKING.forEach(function(p){u.searchParams.delete(p);});
+    u.search=u.searchParams.toString()?'?'+u.searchParams.toString():'';
+    u.hash='';
+    return u.toString();
+  }
+  var out=document.getElementById('out');
+  document.getElementById('go').addEventListener('click',function(){
+    var v=document.getElementById('u').value.trim();
+    if(!v){out.textContent='Paste a URL first.';return;}
+    var c=clean(v);
+    if(!c){out.textContent='That doesn\u2019t look like a valid URL.';return;}
+    out.textContent=c;
+    if(navigator.clipboard){navigator.clipboard.writeText(c).then(function(){out.textContent=c+'  \u2714 copied';}).catch(function(){});}
+  });
+</script>
+</body>
+</html>
